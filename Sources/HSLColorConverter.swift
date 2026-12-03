@@ -16,12 +16,14 @@ struct HSLColorConverter {
     init(hue: Double, saturation: Double, lightness: Double) {
         // Normalize inputs
         // Hue: wrap around 360 degrees
-        let normalizedHue = hue.truncatingRemainder(dividingBy: 360)
+        // Non-finite values (NaN, infinity) have no meaningful color; fall back to 0
+        // instead of trapping later when converting to UInt8.
+        let normalizedHue = hue.isFinite ? hue.truncatingRemainder(dividingBy: 360) : 0
         let h = normalizedHue < 0 ? normalizedHue + 360 : normalizedHue
         
         // Saturation and Lightness: clamp to 0-100
-        let s = min(max(saturation, 0), 100)
-        let l = min(max(lightness, 0), 100)
+        let s = saturation.isNaN ? 0 : min(max(saturation, 0), 100)
+        let l = lightness.isNaN ? 0 : min(max(lightness, 0), 100)
         
         self.hsl = HSL(hue: h, saturation: s, lightness: l)
     }
