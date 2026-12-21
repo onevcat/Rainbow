@@ -16,12 +16,13 @@ struct HSLColorConverter {
     init(hue: Double, saturation: Double, lightness: Double) {
         // Normalize inputs
         // Hue: wrap around 360 degrees
-        // Non-finite values (NaN, infinity) have no meaningful color; fall back to 0
-        // instead of trapping later when converting to UInt8.
+        // A non-finite hue (NaN, infinity) has no meaningful angle; treat it as 0
         let normalizedHue = hue.isFinite ? hue.truncatingRemainder(dividingBy: 360) : 0
         let h = normalizedHue < 0 ? normalizedHue + 360 : normalizedHue
         
         // Saturation and Lightness: clamp to 0-100
+        // min/max cannot clamp NaN (every comparison is false, so NaN passes through
+        // and later traps in UInt8(round(_:))), so NaN is treated as 0
         let s = saturation.isNaN ? 0 : min(max(saturation, 0), 100)
         let l = lightness.isNaN ? 0 : min(max(lightness, 0), 100)
         
