@@ -237,6 +237,7 @@ extension String {
     ///   - hue: The hue component in degrees (0-360). Values outside this range will be wrapped around.
     ///   - saturation: The saturation component as a percentage (0-100). Values outside will be clamped.
     ///   - lightness: The lightness component as a percentage (0-100). Values outside will be clamped.
+    ///             A non-finite hue and a NaN saturation or lightness are treated as 0.
     ///   - target: The conversion target of this color. If `target` is `.bit8Approximated`, an approximated 8-bit
     ///             color will be used; If `.bit24`, a 24-bit color is used.
     ///             Default is `.bit8Approximated`.
@@ -348,6 +349,7 @@ extension String {
     ///   - hue: The hue component in degrees (0-360). Values outside this range will be wrapped around.
     ///   - saturation: The saturation component as a percentage (0-100). Values outside will be clamped.
     ///   - lightness: The lightness component as a percentage (0-100). Values outside will be clamped.
+    ///             A non-finite hue and a NaN saturation or lightness are treated as 0.
     ///   - target: The conversion target of this color. If `target` is `.bit8Approximated`, an approximated 8-bit
     ///             color will be used; If `.bit24`, a 24-bit color is used.
     ///             Default is `.bit8Approximated`.
