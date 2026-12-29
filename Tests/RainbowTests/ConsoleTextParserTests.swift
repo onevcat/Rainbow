@@ -71,4 +71,21 @@ class ConsoleTextParserTests: XCTestCase {
         XCTAssertEqual(entry.segments[3].text, "end")
         XCTAssertTrue(entry.segments[3].isPlain)
     }
+
+    func testParseKeepsOtherControlSequences() throws {
+        let clearLine = "\r\u{001B}[KDone"
+        let clearLineWithM = "\u{001B}[2KDownloading model"
+        let hideCursor = "\u{001B}[?25lWaiting"
+        let moveCursorUp = "One\u{001B}[1ATwo"
+        let link = "\u{001B}]8;;https://example.com\u{001B}\\Link\u{001B}]8;;\u{001B}\\"
+        for t in [clearLine, clearLineWithM, hideCursor, moveCursorUp, link] {
+            let entry = ConsoleEntryParser(text: t).parse()
+            XCTAssertEqual(entry.segments.map { $0.text }, [t])
+            XCTAssertTrue(entry.isPlain)
+
+            let styledEntry = ConsoleEntryParser(text: "\u{001B}[32m\(t)\u{001B}[0m").parse()
+            XCTAssertEqual(styledEntry.segments.map { $0.text }, [t])
+            XCTAssertEqual(styledEntry.segments.first?.color, .named(.green))
+        }
+    }
 }
