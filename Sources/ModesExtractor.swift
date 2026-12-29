@@ -107,7 +107,7 @@ class ConsoleEntryParser {
             return false
         }
         while let c = lookahead.next(), c != "m" {
-            guard c == ";" || c == ":" || ("0"..."9").contains(c) else {
+            guard c == ";" || c == ":" || (c.isASCII && c.isNumber) else {
                 return false
             }
         }
