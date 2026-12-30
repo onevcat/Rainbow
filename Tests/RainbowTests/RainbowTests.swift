@@ -56,7 +56,8 @@ class RainbowTests: XCTestCase {
         XCTAssertEqual(result2.segments[0].text, "Hello")
         
         let result3 = Rainbow.extractEntry(for: "\u{001B}[fg0,0,0;Hello\u{001B}")
-        XCTAssertTrue(result3.segments.isEmpty)
+        XCTAssertTrue(result3.isPlain)
+        XCTAssertEqual(result3.plainText, "\u{001B}[fg0,0,0;Hello")
     }
     
     func testExtractModes() {

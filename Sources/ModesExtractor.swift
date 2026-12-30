@@ -53,7 +53,7 @@ class ConsoleEntryParser {
             if startingNewSegment, c == ControlCode.OPEN_BRACKET {
                 tempCodes = parseCodes()
                 startingNewSegment = false
-            } else if c == ControlCode.ESC {
+            } else if c == ControlCode.ESC, isAtModeCodes() {
                 if !tempCodes.isEmpty {
                     appendSegment(text: "", codes: tempCodes)
                 }
@@ -87,9 +87,30 @@ class ConsoleEntryParser {
 
     func parseText(firstCharacter: Character) -> String {
         var text = String(firstCharacter)
-        while let c = iter!.next(), c != ControlCode.ESC {
+        while let c = iter!.next() {
+            if c == ControlCode.ESC, isAtModeCodes() {
+                break
+            }
             text.append(c)
         }
         return text
+    }
+
+    // Whether the characters after an `ESC` set modes, like `[31;1m`. Any other sequence, such as the ones
+    // that clear a line, move the cursor or add a link, is part of the text. An `ESC` at the end is dropped.
+    func isAtModeCodes() -> Bool {
+        var lookahead = iter!
+        guard let next = lookahead.next() else {
+            return true
+        }
+        guard next == ControlCode.OPEN_BRACKET else {
+            return false
+        }
+        while let c = lookahead.next(), c != "m" {
+            guard c == ";" || c == ":" || (c.isASCII && c.isNumber) else {
+                return false
+            }
+        }
+        return true
     }
 }

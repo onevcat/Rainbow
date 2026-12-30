@@ -137,6 +137,23 @@ class ConsoleStringTests: XCTestCase {
         XCTAssertEqual(string.bold.italic.clearStyles, "Hello Rainbow")
     }
 
+    func testLineClearSurvivesColoring() {
+        let text = "\r\u{1B}[KDone"
+        XCTAssertEqual(text.green, "\u{1B}[32m\r\u{1B}[KDone\u{1B}[0m")
+        XCTAssertEqual(text.green.raw, text)
+    }
+
+    func testLineClearBeforeColoredText() {
+        let text = "\u{1B}[2K" + "Done".green
+        XCTAssertEqual(text.raw, "\u{1B}[2KDone")
+        XCTAssertEqual(text.green, "\u{1B}[32m\u{1B}[2K\u{1B}[0m" + "Done".green)
+    }
+
+    func testAccentedDigitIsNotAModeCode() {
+        let text = "\u{1B}[1\u{301}mDone"
+        XCTAssertEqual(text.raw, text)
+    }
+
     func testMultipartString() {
         let text1 = "Hello "
         let text2 = "Rainbow"
