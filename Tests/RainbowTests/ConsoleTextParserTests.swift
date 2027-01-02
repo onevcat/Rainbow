@@ -27,6 +27,18 @@ class ConsoleTextParserTests: XCTestCase {
         XCTAssertTrue(entry.isPlain)
     }
 
+    func testOmittedSGRParametersDefaultToZero() {
+        let red = ConsoleEntryParser(text: "\u{001B}[;31mred").parse()
+        XCTAssertEqual(red.segments.first?.color, .named(.red))
+
+        let reset = ConsoleEntryParser(text: "\u{001B}[31;mplain").parse()
+        XCTAssertTrue(reset.isPlain)
+
+        let bold = ConsoleEntryParser(text: "\u{001B}[31;;1mbold").parse()
+        XCTAssertNil(bold.segments.first?.color)
+        XCTAssertEqual(bold.segments.first?.styles, [.bold])
+    }
+
     func testParseSimpleConsoleString() throws {
         let t = "\u{001B}[31mHello Rainbow\u{001B}[0m"
         let entry = ConsoleEntryParser(text: t).parse()

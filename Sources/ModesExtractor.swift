@@ -71,7 +71,12 @@ class ConsoleEntryParser {
     func parseCodes() -> [UInt8] {
         var codes = [UInt8]()
         var current: String = ""
-        while let c = iter!.next(), c != "m" {
+        while let c = iter!.next() {
+            // An omitted SGR parameter has the default value zero.
+            if (c == ";" || c == "m") && current.isEmpty {
+                current = "0"
+            }
+            if c == "m" { break }
             if c == ";", let code = UInt8(current) {
                 codes.append(code)
                 current = ""
